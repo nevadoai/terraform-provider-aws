@@ -178,10 +178,17 @@ func (r *deliveryResource) Create(ctx context.Context, request resource.CreateRe
 			if response.Diagnostics.HasError() {
 				return
 			}
-			if s3DeliveryConfiguration != nil && !s3DeliveryConfiguration.SuffixPath.IsNull() {
-				configPath := s3DeliveryConfiguration.SuffixPath.ValueString()
-				apiPath := aws.ToString(delivery.S3DeliveryConfiguration.SuffixPath)
-				delivery.S3DeliveryConfiguration.SuffixPath = aws.String(normalizeS3SuffixPath(apiPath, configPath))
+			if s3DeliveryConfiguration != nil {
+				if s3DeliveryConfiguration.SuffixPath.IsNull() {
+					// User didn't set suffix_path; AWS auto-populated it for
+					// CloudFront sources. Preserve the user's null value so
+					// state matches plan.
+					delivery.S3DeliveryConfiguration.SuffixPath = nil
+				} else {
+					configPath := s3DeliveryConfiguration.SuffixPath.ValueString()
+					apiPath := aws.ToString(delivery.S3DeliveryConfiguration.SuffixPath)
+					delivery.S3DeliveryConfiguration.SuffixPath = aws.String(normalizeS3SuffixPath(apiPath, configPath))
+				}
 			}
 		}
 	}
@@ -248,10 +255,17 @@ func (r *deliveryResource) Read(ctx context.Context, request resource.ReadReques
 			if response.Diagnostics.HasError() {
 				return
 			}
-			if s3DeliveryConfiguration != nil && !s3DeliveryConfiguration.SuffixPath.IsNull() {
-				configPath := s3DeliveryConfiguration.SuffixPath.ValueString()
-				apiPath := aws.ToString(output.S3DeliveryConfiguration.SuffixPath)
-				output.S3DeliveryConfiguration.SuffixPath = aws.String(normalizeS3SuffixPath(apiPath, configPath))
+			if s3DeliveryConfiguration != nil {
+				if s3DeliveryConfiguration.SuffixPath.IsNull() {
+					// User didn't set suffix_path; AWS auto-populated it for
+					// CloudFront sources. Preserve the user's null value so
+					// state matches plan.
+					output.S3DeliveryConfiguration.SuffixPath = nil
+				} else {
+					configPath := s3DeliveryConfiguration.SuffixPath.ValueString()
+					apiPath := aws.ToString(output.S3DeliveryConfiguration.SuffixPath)
+					output.S3DeliveryConfiguration.SuffixPath = aws.String(normalizeS3SuffixPath(apiPath, configPath))
+				}
 			}
 		}
 	}
